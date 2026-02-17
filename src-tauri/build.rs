@@ -107,21 +107,21 @@ fn copy_mcp_server_binary() {
     }
 }
 
-/// Check if source is newer than destination (or destination doesn't exist).
+/// Check if source content differs from destination (or destination doesn't exist).
+/// Uses content comparison to avoid unnecessary writes that trigger Tauri's file watcher.
 fn should_copy_file(source: &PathBuf, dest: &PathBuf) -> bool {
-    if dest.exists() {
-        let source_meta = fs::metadata(source).ok();
-        let dest_meta = fs::metadata(dest).ok();
-        match (source_meta, dest_meta) {
-            (Some(s), Some(d)) => {
-                s.modified().ok().unwrap_or(std::time::SystemTime::UNIX_EPOCH)
-                    > d.modified().ok().unwrap_or(std::time::SystemTime::UNIX_EPOCH)
-            }
-            _ => true,
-        }
-    } else {
-        true
+    if !dest.exists() {
+        return true;
     }
+    let source_len = fs::metadata(source).ok().map(|m| m.len());
+    let dest_len = fs::metadata(dest).ok().map(|m| m.len());
+    if source_len != dest_len {
+        return true;
+    }
+    // Same size — compare content to avoid spurious writes
+    let source_content = fs::read(source).ok();
+    let dest_content = fs::read(dest).ok();
+    source_content != dest_content
 }
 
 /// Copy a file and set it executable on Unix.
