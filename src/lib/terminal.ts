@@ -37,7 +37,7 @@ export async function killSession(sessionId: number): Promise<void> {
 }
 
 /** AI mode variants matching the backend enum. */
-export type AiMode = "Claude" | "Gemini" | "Codex" | "Plain";
+export type AiMode = "Claude" | "Gemini" | "Codex" | "Happy" | "Plain";
 
 /** CLI modes that support flags (excludes Plain). */
 export type CliAiMode = Exclude<AiMode, "Plain">;
@@ -62,6 +62,11 @@ export const AI_CLI_CONFIG: Record<AiMode, {
     command: "codex",
     installHint: "npm install -g codex",
     skipPermissionsFlag: "--dangerously-bypass-approvals-and-sandbox",
+  },
+  Happy: {
+    command: "happy",
+    installHint: "npm install -g happy-coder",
+    skipPermissionsFlag: "--dangerously-skip-permissions",
   },
   Plain: {
     command: null,

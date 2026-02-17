@@ -551,7 +551,7 @@ export const TerminalGrid = forwardRef<TerminalGridHandle, TerminalGridProps>(fu
           if (isAvailable) {
             // Write MCP config IMMEDIATELY before launching CLI
             // This allows the CLI to discover MCP servers including the Maestro status server
-            if (workingDirectory && slot.mode === "Claude") {
+            if (workingDirectory && (slot.mode === "Claude" || slot.mode === "Happy")) {
               try {
                 await writeSessionMcpConfig(
                   workingDirectory,

@@ -46,6 +46,7 @@ function mapAiMode(mode: AiMode): AIProvider {
     Claude: "claude",
     Gemini: "gemini",
     Codex: "codex",
+    Happy: "happy",
     Plain: "plain",
   };
   const provider = map[mode];
