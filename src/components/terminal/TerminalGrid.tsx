@@ -393,12 +393,16 @@ export const TerminalGrid = forwardRef<TerminalGridHandle, TerminalGridProps>(fu
     };
   }, [preserveOnHide]);
 
-  // When all slots are removed: either return to idle landing view or respawn a slot
+  // When all slots are removed: either return to idle landing view or respawn a slot.
+  // Note: we intentionally do NOT gate on `!error` for the onAllSessionsClosed path.
+  // If a launch error occurs while the last slot is being closed, we must still
+  // transition back to the idle view — leaving the TerminalGrid mounted with an
+  // empty slots array and an error causes a near-invisible gray/unresponsive UI.
   useEffect(() => {
-    if (slots.length === 0 && mounted.current && !error) {
+    if (slots.length === 0 && mounted.current) {
       if (onAllSessionsClosed) {
         onAllSessionsClosed();
-      } else {
+      } else if (!error) {
         const freshSlot = createEmptySlot(mcpServers, skills, plugins);
         setSlots([freshSlot]);
         setLayoutTree(createLeaf(freshSlot.id));
